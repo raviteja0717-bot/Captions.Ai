@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caption AI — Free subtitles for Indian languages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@500;700;800&family=Anek+Devanagari:wght@500;700;800&family=Anek+Tamil:wght@500;700;800&family=Anek+Kannada:wght@500;700;800&family=Anek+Malayalam:wght@500;700;800&family=Anek+Bangla:wght@500;700;800&family=Anek+Gujarati:wght@500;700;800&family=Anek+Gurmukhi:wght@500;700;800&family=Inter:wght@500;700;800&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #050507;
+    --bg-2: #0a0a0d;
+    --surface: rgba(255,255,255,0.03);
+    --surface-2: rgba(255,255,255,0.05);
+    --surface-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --border-emerald: rgba(16,185,129,0.45);
+    --text: #f4f4f6;
+    --text-2: #b4b4be;
+    --text-3: #6e6e7a;
+    --text-4: #4a4a55;
+    --emerald: #10b981;
+    --emerald-glow: rgba(16,185,129,0.18);
+    --emerald-light: #6ee7b7;
+    --amber: #f59e0b;
+    --rose: #f87171;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+    --shadow-lg: 0 24px 48px -12px rgba(0,0,0,0.6), 0 8px 24px -8px rgba(0,0,0,0.4);
+    --shadow-glow: 0 0 0 1px rgba(16,185,129,0.4), 0 0 24px rgba(16,185,129,0.15);
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --easing: cubic-bezier(0.4, 0, 0.2, 1);
+    --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  * { box-sizing: border-box; }
+  ::selection { background: rgba(16,185,129,0.35); color: #fff; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+  }
+
+  /* Ambient gradient backdrop — subtle radial glows */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(circle 800px at 20% -10%, rgba(16,185,129,0.08), transparent 60%),
+      radial-gradient(circle 700px at 100% 10%, rgba(123,47,190,0.06), transparent 60%),
+      radial-gradient(circle 900px at 80% 100%, rgba(16,185,129,0.04), transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); border: 2px solid transparent; background-clip: padding-box; }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 48px 28px 96px; }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 1024px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(420px, 620px); align-items: start; gap: 28px; }
+    .right-col { position: sticky; top: 24px; }
+  }
+  @media (min-width: 1440px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(560px, 720px); }
+  }
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+  .right-col .card { margin-bottom: 0; }
+  .empty-preview {
+    padding: 80px 24px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  /* Header */
+  header { margin-bottom: 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(16,185,129,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    font-size: 18px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    background: linear-gradient(180deg, #fff 0%, #c4c4c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-meta { font-size: 11px; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 2px; }
+  .header-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 11px; color: var(--text-2); font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .header-pill .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .subtitle { color: var(--text-2); margin-bottom: 0; font-size: 14px; max-width: 600px; }
+
+  h2 { font-size: 14px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+  p { margin: 0; }
+
+  /* Cards — glass-morphism */
+  .card {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.04);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .card > * + * { margin-top: 16px; }
+
+  /* Section labels — subtle, refined */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  .small { font-size: 12px; color: var(--text-3); margin-top: 6px; line-height: 1.5; }
+  .small.ok { color: var(--emerald-light); }
+  .small.warn { color: var(--amber); }
+  .small.err { color: var(--rose); }
+
+  /* Inputs — premium feel */
+  input[type="file"], input[type="text"], input[type="password"], textarea, select {
+    width: 100%;
+    padding: 11px 13px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 150ms var(--easing), background 150ms var(--easing), box-shadow 150ms var(--easing);
+    outline: none;
+  }
+  input:hover, textarea:hover, select:hover { border-color: var(--border-strong); }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--emerald);
+    background: rgba(16,185,129,0.04);
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.08);
+  }
+  input[type="file"]::file-selector-button {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 0;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    margin-right: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 13px;
+    transition: background 150ms var(--easing);
+  }
+  input[type="file"]::file-selector-button:hover { background: var(--surface-hover); }
+  textarea { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; resize: vertical; line-height: 1.6; }
+  select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='%23737380'><path d='M6 8.5L2 4.5h8z'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px; padding-right: 36px; appearance: none; -webkit-appearance: none; }
+
+  /* Range inputs */
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; background: var(--surface-2); border-radius: 999px; padding: 0; border: 0; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: var(--emerald); border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 4px rgba(16,185,129,0.0), 0 2px 6px rgba(0,0,0,0.4); transition: box-shadow 150ms var(--easing); }
+  input[type="range"]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 6px rgba(16,185,129,0.18), 0 2px 6px rgba(0,0,0,0.4); }
+  input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: var(--emerald); border-radius: 50%; cursor: pointer; border: 0; }
+
+  /* Buttons */
+  button { font-family: inherit; font-size: 14px; cursor: pointer; border: 0; transition: all 150ms var(--easing); }
+  button:disabled { cursor: not-allowed; opacity: 0.45; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    color: #032b22;
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.005em;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 8px 24px -8px rgba(16,185,129,0.5), 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #34d399 0%, #10b981 100%); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,0.18) inset, 0 12px 32px -8px rgba(16,185,129,0.6), 0 4px 8px rgba(0,0,0,0.3); }
+  .btn-primary:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-secondary {
+    padding: 8px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+
+  .btn-burn {
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(16,185,129,0.18), rgba(16,185,129,0.08));
+    border: 1px solid var(--border-emerald);
+    color: var(--emerald-light);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 0 0 0 rgba(16,185,129,0.0);
+  }
+  .btn-burn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(16,185,129,0.28), rgba(16,185,129,0.14));
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.12), 0 4px 16px rgba(16,185,129,0.2);
+    transform: translateY(-1px);
+  }
+
+  /* Layout helpers */
+  .row { display: grid; gap: 14px; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+  /* Engine cards */
+  .engine-card {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    color: inherit;
+    transition: all 200ms var(--easing);
+    position: relative;
+    overflow: hidden;
+  }
+  .engine-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(16,185,129,0.0), rgba(16,185,129,0.0));
+    opacity: 0;
+    transition: opacity 200ms var(--easing);
+    pointer-events: none;
+  }
+  .engine-card:hover { border-color: var(--border-strong); background: var(--surface-2); transform: translateY(-1px); }
+  .engine-card.active { border-color: var(--border-emerald); background: linear-gradient(180deg, rgba(16,185,129,0.07), rgba(16,185,129,0.02)); }
+  .engine-card.active::before { opacity: 1; background: linear-gradient(135deg, rgba(16,185,129,0.06), transparent 70%); }
+  .engine-card .name { font-weight: 600; font-size: 14px; margin-bottom: 4px; color: var(--text); position: relative; }
+  .engine-card.active .name { color: var(--emerald-light); }
+  .engine-card .desc { font-size: 12px; color: var(--text-3); line-height: 1.5; position: relative; }
+
+  /* Progress bar */
+  .progress { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; position: relative; }
+  .progress > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--emerald) 0%, #34d399 100%);
+    border-radius: 999px;
+    transition: width 300ms var(--easing);
+    box-shadow: 0 0 12px rgba(16,185,129,0.4);
+  }
+  .progress::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent); animation: shimmer 2s linear infinite; pointer-events: none; }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  /* Preset cards */
+  .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .preset {
+    aspect-ratio: 16/9;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1a1a22 0%, #0a0a10 50%, #1a1a22 100%);
+    padding: 0;
+    transition: all 200ms var(--easing);
+  }
+  .preset:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .preset.active { border-color: var(--emerald); box-shadow: var(--shadow-glow); transform: translateY(-2px); }
+  .preset-name {
+    position: absolute; top: 0; left: 0;
+    padding: 4px 10px;
+    font-size: 10px; font-weight: 600;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    border-radius: 0 0 var(--radius-sm) 0;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+  }
+  .preset-text { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; line-height: 1.1; }
+
+  /* Video preview — adapts to actual video aspect (portrait or landscape) */
+  .video-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--video-aspect, 16/9);
+    max-height: calc(100vh - 220px);
+    margin: 0 auto;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .video-wrap video { width: 100%; height: 100%; display: block; }
+  .caption-overlay { position: absolute; left: 0; right: 0; pointer-events: none; padding: 0 5%; line-height: 1.2; white-space: pre-wrap; }
+  .caption-overlay .word { display: inline-block; transition: color 80ms, transform 120ms var(--easing-spring), background 80ms; transform-origin: center bottom; margin-right: 0.3em; }
+
+  /* Errors */
+  .err-box {
+    background: linear-gradient(180deg, rgba(127,29,29,0.18), rgba(127,29,29,0.08));
+    border: 1px solid rgba(248,113,113,0.3);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    color: #fda4af;
+    font-size: 13px;
+  }
+  .err-box .label { font-weight: 600; margin-bottom: 4px; color: var(--rose); }
+  .err-box pre { margin: 8px 0 0; padding: 10px; background: rgba(0,0,0,0.4); border-radius: var(--radius-sm); font-size: 11px; max-height: 200px; overflow: auto; color: var(--text-2); border: 1px solid rgba(255,255,255,0.04); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab {
+    padding: 10px 16px;
+    border: 0;
+    background: none;
+    color: var(--text-3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 150ms var(--easing);
+    border-radius: 6px 6px 0 0;
+  }
+  .tab:hover:not(.active) { color: var(--text-2); background: var(--surface); }
+  .tab.active { color: var(--emerald-light); border-bottom-color: var(--emerald); }
+
+  /* Editor */
+  pre.transcript { max-height: 320px; overflow: auto; background: var(--bg-2); padding: 16px; border-radius: var(--radius); border: 1px solid var(--border); font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+  .editor-table { width: 100%; max-height: 360px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-2); }
+  .editor-row { display: grid; grid-template-columns: 30px 90px 90px 1fr 90px; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); align-items: center; font-size: 12px; }
+  .editor-row:last-child { border-bottom: 0; }
+  .editor-row:hover { background: var(--surface); }
+  .editor-row input { padding: 6px 8px; font-size: 12px; }
+  .editor-row .idx { color: var(--text-3); text-align: center; font-variant-numeric: tabular-nums; }
+  .editor-actions button { padding: 4px 8px; font-size: 11px; margin-right: 2px; background: transparent; border: 1px solid var(--border); color: var(--text-2); border-radius: var(--radius-sm); transition: all 150ms var(--easing); }
+  .editor-actions button:hover:not(:disabled) { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+  .editor-actions button.danger { border-color: rgba(248,113,113,0.3); color: var(--rose); }
+  .editor-actions button.danger:hover { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.5); }
+
+  /* Alignment buttons */
+  .align-btn { flex:1; padding:9px 8px; background:var(--bg-2); border:1px solid var(--border); color:var(--text-2); border-radius:var(--radius-sm); cursor:pointer; font-size:12px; font-weight:500; transition: all 150ms var(--easing); }
+  .align-btn:hover { border-color:var(--border-strong); color: var(--text); }
+  .align-btn.active { background:rgba(16,185,129,0.12); border-color:var(--emerald); color:var(--emerald-light); }
+
+  .hidden { display: none !important; }
+
+  /* Details / collapsible */
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 150ms var(--easing); }
+  details[open] { border-color: var(--border-strong); }
+  details summary { cursor: pointer; padding: 12px 16px; font-size: 13px; color: var(--text-2); font-weight: 500; user-select: none; transition: color 150ms var(--easing); list-style: none; position: relative; padding-left: 36px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: ''; position: absolute; left: 14px; top: 50%; width: 6px; height: 6px; border-right: 1.5px solid var(--text-3); border-bottom: 1.5px solid var(--text-3); transform: translateY(-65%) rotate(-45deg); transition: transform 200ms var(--easing); }
+  details[open] summary::before { transform: translateY(-50%) rotate(45deg); }
+  details summary:hover { color: var(--text); }
+  details > div, details > pre { padding: 0 16px 16px; }
+
+  a { color: var(--emerald-light); text-decoration: none; transition: color 150ms; }
+  a:hover { color: var(--emerald); }
+
+  /* API key field */
+  .key-row { position: relative; }
+  .key-row button.toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); font-size: 11px; padding: 5px 10px; border-radius: var(--radius-sm); font-weight: 500; transition: all 150ms var(--easing); }
+  .key-row button.toggle:hover { background: var(--surface-hover); color: var(--text); }
+
+  footer { margin-top: 48px; font-size: 11px; color: var(--text-4); text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#032b22" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7h12M3 12h18M3 17h10"/>
+          <circle cx="20" cy="7" r="2.5" fill="#032b22"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Caption AI</h1>
+        <div class="brand-meta">Subtitle Studio · Browser-native</div>
+      </div>
+    </div>
+    <span class="header-pill"><span class="dot"></span> Files stay on your device</span>
+  </header>
+
+  <div class="layout">
+  <div class="left-col">
+
+  <div class="card">
+    <div>
+      <label>Video or audio file</label>
+      <input type="file" id="fileInput" accept="video/*,audio/*">
+      <p class="small" id="fileInfo"></p>
+    </div>
+
+    <div>
+      <label>Engine</label>
+      <div class="row row-2">
+        <button class="engine-card active" data-engine="srt">
+          <div class="name">Upload SRT</div>
+          <div class="desc">Bring your own subtitle file. Skip transcription, go straight to styling.</div>
+        </button>
+        <button class="engine-card" data-engine="groq">
+          <div class="name">Groq (recommended)</div>
+          <div class="desc">Free Whisper Large via Groq Cloud. Best Indian-language accuracy. Generous free tier.</div>
+        </button>
+        <button class="engine-card" data-engine="whisper">
+          <div class="name">Whisper (browser)</div>
+          <div class="desc">No API key. Runs locally. First load downloads ~75–250 MB.</div>
+        </button>
+        <button class="engine-card" data-engine="gemini">
+          <div class="name">Gemini (cloud)</div>
+          <div class="desc">Google AI free tier — only when your account is eligible.</div>
+        </button>
+      </div>
+    </div>
+
+    <div id="srtSection">
+      <label>SRT file</label>
+      <input type="file" id="srtFileInput" accept=".srt,.vtt,text/plain,text/vtt,application/x-subrip">
+      <details style="margin-top: 10px;">
+        <summary>…or paste SRT content directly</summary>
+        <div>
+          <textarea id="srtText" rows="6" placeholder="1
+00:00:01,000 --> 00:00:03,500
+Hello world
+
+2
+00:00:04,000 --> 00:00:06,000
+Second cue"></textarea>
+        </div>
+      </details>
+      <p class="small ok hidden" id="srtLoaded"></p>
+    </div>
+
+    <div id="groqSection" class="hidden">
+      <label>Groq API key <a href="https://console.groq.com/keys" target="_blank" rel="noreferrer" style="float:right;font-weight:400;font-size:12px;">Get a free key →</a></label>
+      <div class="key-row">
+        <input type="password" id="groqKey" placeholder="gsk_…" autocomplete="off" spellcheck="false">
+        <button class="toggle" id="toggleGroqKey" type="button">Show</button>
+      </div>
+      <p class="small">Free tier: 14,400 requests/day, no credit card needed. Stored in browser only.</p>
+      <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+        <button class="btn-secondary" id="testGroqBtn">Test API key</button>
+        <span class="small" id="groqTestResult"></span>
+      </div>
+      <div class="row row-2" style="margin-top:12px;">
+        <div>
+          <label>Model</label>
+          <select id="groqModel">
+            <option value="whisper-large-v3-turbo" selected>Large-v3-turbo (fast)</option>
+            <option value="whisper-large-v3">Large-v3 (most accurate)</option>
+          </select>
+        </div>
+        <div>
+          <label>Language</label>
+          <select id="groqLanguage">
+            <option value="auto">Auto-detect</option>
+            <option value="hi">Hindi — हिन्दी</option>
+            <option value="te">Telugu — తెలుగు</option>
+            <option value="ta">Tamil — தமிழ்</option>
+            <option value="kn">Kannada — ಕನ್ನಡ</option>
+            <option value="ml">Malayalam — മലയാളം</option>
+            <option value="mr">Marathi — मराठी</option>
+            <option value="bn">Bengali — বাংলা</option>
+            <option value="gu">Gujarati — ગુજરાતી</option>
+            <option value="pa">Punjabi — ਪੰਜਾਬੀ</option>
+            <option value="ur">Urdu — اردو</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="whisperSection" class="hidden">
+      <div class="row row-2">
+        <div>
+          <label>Whisper model</label>
+          <select id="whisperModel">
+            <option value="Xenova/whisper-base" selected>Base (~75 MB) — fastest</option>
+            <option value="Xenova/whisper-small">Small (~250 MB) — best for Indian languages</option>
+            <option value="Xenova/whisper-tiny">Tiny (~40 MB) — try first if Base is slow</option>
+          </select>
+          <p class="small">Cached forever after first download — works offline next time.</p>
+        </div>
+        <div>
+          <label>Language</label>
+          <select id="whisperLanguage">
+            <option value="auto">Auto-detect — recommended</option>
+            <option value="hindi">Hindi — हिन्दी</option>
+            <option value="telugu">Telugu — తెలుగు</option>
+            <option value="tamil">Tamil — தமிழ்</option>
+            <option value="kannada">Kannada — ಕನ್ನಡ</option>
+            <option value="malayalam">Malayalam — മലയാളം</option>
+            <option value="marathi">Marathi — मराठी</option>
+            <option value="bengali">Bengali — বাংলা</option>
+            <option value="gujarati">Gujarati — ગુજરાતી</option>
+            <option value="punjabi">Punjabi — ਪੰਜਾਬੀ</option>
+            <option value="urdu">Urdu — اردو</option>
+            <option value="english">English</option>
+          </select>
+        </div>
+      </div>
+      <p class="small warn">⚠ Indian-language accuracy on Base is okay; Small is much better but takes longer to download. Tiny is fast but often inaccurate on non-English audio.</p>
+    </div>
+
+    <div id="geminiSection" class="hidden">
+      <label>Gemini API key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style="float:right;font-weight:400;font-size:12px;">Get a free key →</a></label>
+      <div class="key-row">
+        <input type="password" id="apiKey" placeholder="AIza…" autocomplete="off" spellcheck="false">
+        <button class="toggle" id="toggleKey" type="button">Show</button>
+      </div>
+      <p class="small">Stored in your browser only. Sent directly to Google — never to any other server.</p>
+      <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+        <button class="btn-secondary" id="testKeyBtn">Test API key</button>
+        <span class="small" id="keyTestResult"></span>
+      </div>
+      <div style="margin-top: 12px;">
+        <label>Gemini model</label>
+        <select id="geminiModel">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (newest, best for audio)</option>
+          <option value="gemini-2.0-flash" selected>gemini-2.0-flash (default, broadest free tier)</option>
+          <option value="gemini-1.5-flash">gemini-1.5-flash (older, sometimes has free quota when newer don't)</option>
+          <option value="gemini-1.5-flash-8b">gemini-1.5-flash-8b (cheapest, less accurate)</option>
+        </select>
+        <p class="small">If you hit a quota error on one, try another — they have separate free-tier quotas.</p>
+      </div>
+      <div style="margin-top: 12px;">
+        <label>Language</label>
+        <select id="language">
+          <option value="auto">Auto-detect — 🌐 recommended</option>
+          <option value="hindi">Hindi — हिन्दी</option>
+          <option value="telugu">Telugu — తెలుగు</option>
+          <option value="tamil">Tamil — தமிழ்</option>
+          <option value="kannada">Kannada — ಕನ್ನಡ</option>
+          <option value="malayalam">Malayalam — മലയാളം</option>
+          <option value="marathi">Marathi — मराठी</option>
+          <option value="bengali">Bengali — বাংলা</option>
+          <option value="gujarati">Gujarati — ગુજરાતી</option>
+          <option value="punjabi">Punjabi — ਪੰਜਾਬੀ</option>
+          <option value="urdu">Urdu — اردو</option>
+          <option value="english">English</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="runBtn" disabled>Load captions from SRT</button>
+
+    <div id="statusArea" class="hidden">
+      <p class="small" id="statusText"></p>
+      <div class="progress hidden" id="progressBar"><div style="width:0%"></div></div>
+    </div>
+
+    <div id="errorArea" class="hidden">
+      <div class="err-box">
+        <div class="label">Something went wrong</div>
+        <div id="errorMessage" style="font-family:monospace;font-size:12px;"></div>
+        <details open style="margin-top:8px;background:transparent;border:0;">
+          <summary style="padding:0;font-size:12px;color:#fca5a5;">Show debug log</summary>
+          <pre id="debugLog" style="background:rgba(0,0,0,0.4);padding:8px;border-radius:4px;font-size:11px;max-height:200px;overflow:auto;color:#a3a3a3;"></pre>
+        </details>
+      </div>
+    </div>
+    <details id="successLogs" class="hidden" style="margin-top:8px;">
+      <summary>Show debug log</summary>
+      <pre id="debugLog2" style="background:rgba(0,0,0,0.4);padding:8px;border-radius:4px;font-size:11px;max-height:200px;overflow:auto;color:#a3a3a3;"></pre>
+    </details>
+  </div>
+
+  <div id="resultsCard" class="card hidden">
+    <div>
+      <label>Caption style</label>
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+
+    <details style="border:1px solid #262626;border-radius:8px;background:rgba(10,10,10,0.5);">
+      <summary style="padding:10px 14px;cursor:pointer;font-size:13px;font-weight:500;color:#d4d4d4;">
+        Adjust — font size, alignment, position
+      </summary>
+      <div style="padding:0 14px 14px;border-top:1px solid #262626;">
+        <div class="row row-2" style="margin-top:12px;">
+          <div>
+            <label>
+              Font size <span id="fontSizeLabel" class="small" style="float:right;">—</span>
+            </label>
+            <input type="range" id="fontSizeSlider" min="2" max="14" step="0.25" style="width:100%;accent-color:#10b981;">
+          </div>
+          <div>
+            <label>
+              Margin from edge <span id="marginLabel" class="small" style="float:right;">—</span>
+            </label>
+            <input type="range" id="marginSlider" min="0" max="40" step="1" style="width:100%;accent-color:#10b981;">
+          </div>
+        </div>
+
+        <div class="row row-2" style="margin-top:12px;">
+          <div>
+            <label>Horizontal alignment</label>
+            <div class="align-group" data-axis="alignH" style="display:flex;gap:4px;">
+              <button class="align-btn" data-val="left">⇤ Left</button>
+              <button class="align-btn" data-val="center">↔ Center</button>
+              <button class="align-btn" data-val="right">⇥ Right</button>
+            </div>
+          </div>
+          <div>
+            <label>Vertical alignment</label>
+            <div class="align-group" data-axis="alignV" style="display:flex;gap:4px;">
+              <button class="align-btn" data-val="top">⇡ Top</button>
+              <button class="align-btn" data-val="middle">↕ Middle</button>
+              <button class="align-btn" data-val="bottom">⇣ Bottom</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+          <button class="btn-secondary" id="resetAdjustBtn">Reset to preset</button>
+          <span class="small" id="adjustStatus"></span>
+        </div>
+      </div>
+    </details>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #262626;padding-top:14px;">
+      <h2>Captions</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn-secondary" id="dlSrt">Download SRT</button>
+        <button class="btn-secondary" id="dlVtt">Download VTT</button>
+        <button class="btn-secondary" id="dlTxt">Download TXT</button>
+        <select id="burnQuality" class="hidden" style="padding:7px 10px;background:#0a0a0a;border:1px solid #404040;color:#f5f5f5;border-radius:6px;font-size:13px;">
+          <option value="original" selected>Original quality (large file)</option>
+          <option value="high">High (smaller file)</option>
+          <option value="standard">Standard (smallest)</option>
+        </select>
+        <button class="btn-burn hidden" id="burnBtn">⬇ Download video with captions</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabTranscript" data-tab="transcript">Transcript</button>
+      <button class="tab" id="tabEditor" data-tab="editor">Editor</button>
+    </div>
+
+    <div id="tabContents">
+      <div id="transcriptPane">
+        <p class="small" style="margin-bottom:8px;">
+          Edit any wrong words inline below, then click <strong>Apply edits</strong> — your fixes
+          flow into the preview, downloads, and burn-in. Word timings are preserved (or evenly
+          redistributed if you add/remove words).
+        </p>
+        <textarea id="transcriptEditor" rows="10" style="width:100%;padding:14px;background:#0a0a0a;border:1px solid #404040;border-radius:8px;color:#f5f5f5;font-size:14px;font-family:inherit;line-height:1.6;resize:vertical;" spellcheck="false"></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+          <button class="btn-secondary" id="applyTranscriptBtn">Apply edits</button>
+          <button class="btn-secondary" id="resetTranscriptBtn">Reset</button>
+          <span class="small" id="transcriptStatus"></span>
+        </div>
+      </div>
+      <div id="editorPane" class="hidden">
+        <p class="small">Edit text or timing inline. Times accept formats like <code>12.5</code> or <code>00:00:12,500</code>.</p>
+        <div class="editor-table" id="editorTable"></div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  <aside class="right-col">
+    <div id="previewCard" class="card hidden" style="padding:14px;">
+      <h2 style="margin:0 0 10px;font-size:14px;color:#a3a3a3;letter-spacing:0.04em;text-transform:uppercase;">Live preview</h2>
+      <div class="video-wrap" id="videoWrap">
+        <video id="previewVideo" controls playsinline></video>
+        <div class="caption-overlay" id="captionOverlay"></div>
+      </div>
+      <p class="small" style="margin-top:8px;">Captions render live in the selected style. This is exactly how the downloaded video will look.</p>
+    </div>
+    <div id="emptyPreview" class="empty-preview">
+      Upload a video and generate captions to see the live preview here.
+    </div>
+  </aside>
+  </div>
+
+  <footer>
+    SRT path requires zero network. Whisper runs locally in your browser. Cloud engines call Google / Groq directly with your key.
+  </footer>
+</main>
+
+<script type="module">
+
+// ─────────────── Caption styles ───────────────
+// Indian-script font stack — browser auto-picks Anek-{script} based on which Unicode
+// range the rendered text uses. Latin falls back to Inter / system.
+const ANEK = "'Anek Telugu', 'Anek Devanagari', 'Anek Tamil', 'Anek Kannada', 'Anek Malayalam', 'Anek Bangla', 'Anek Gujarati', 'Anek Gurmukhi', 'Inter', system-ui, sans-serif";
+const PRESETS = [
+  { id: 'classic', name: 'Classic', font: ANEK, fontSize: 5.5, color: '#fff', outlineColor: '#000', outlineWidth: 2, bold: false, italic: false, uppercase: false, alignH: 'center', alignV: 'bottom', marginV: 8 },
+  { id: 'tiktok', name: 'TikTok', font: ANEK, fontSize: 6.5, color: '#fff', outlineColor: '#000', outlineWidth: 4, bold: true, italic: false, uppercase: false, alignH: 'center', alignV: 'middle', marginV: 0 },
+  { id: 'mrbeast', name: 'MrBeast', font: ANEK, fontSize: 8, color: '#FFE500', outlineColor: '#000', outlineWidth: 5, bold: true, italic: false, uppercase: true, alignH: 'center', alignV: 'bottom', marginV: 12 },
+  { id: 'reels', name: 'Reels', font: ANEK, fontSize: 5.5, color: '#fff', outlineColor: '#000', outlineWidth: 0, background: 'rgba(0,0,0,0.78)', backgroundPadding: 10, bold: true, italic: false, uppercase: false, alignH: 'center', alignV: 'bottom', marginV: 10 },
+  { id: 'tiktok-karaoke', name: 'TikTok Karaoke', font: ANEK, fontSize: 6.5, color: '#fff', outlineColor: '#000', outlineWidth: 4, bold: true, italic: false, uppercase: false, alignH: 'center', alignV: 'middle', marginV: 0, karaoke: true, activeColor: '#10b981', activeScale: 1.18 },
+  { id: 'reels-karaoke', name: 'Reels Karaoke', font: ANEK, fontSize: 7, color: '#fff', outlineColor: '#000', outlineWidth: 4, bold: true, italic: false, uppercase: true, alignH: 'center', alignV: 'bottom', marginV: 14, karaoke: true, activeColor: '#FFE500', activeScale: 1.22 },
+  // Tuned to match the GyanTV-style Telugu/Hindi reels: Anek bold white text, 2px outline,
+  // active word on a deep-purple pill, positioned in the lower-third (≈65% down).
+  { id: 'purple-box', name: 'Purple Box', font: ANEK, fontSize: 6.5, color: '#fff', outlineColor: '#000', outlineWidth: 2, bold: true, italic: false, uppercase: false, alignH: 'center', alignV: 'bottom', marginV: 32, karaoke: true, activeColor: '#fff', activeScale: 1.0, activeBackground: '#7B2FBE', activePadding: 12, activeRadius: 12 },
+  { id: 'yellow-box', name: 'Yellow Box', font: ANEK, fontSize: 5.5, color: '#fff', outlineColor: '#000', outlineWidth: 3, bold: true, italic: false, uppercase: false, alignH: 'center', alignV: 'bottom', marginV: 12, karaoke: true, activeColor: '#000', activeScale: 1.05, activeBackground: '#FFD400', activePadding: 10, activeRadius: 10 },
+];
+
+// Map Unicode block → Anek font filename for burn-in font fetching.
+const ANEK_FONTS = {
+  telugu:     { range: /[ఀ-౿]/, file: 'AnekTelugu',     name: 'Anek Telugu' },
+  devanagari: { range: /[ऀ-ॿ]/, file: 'AnekDevanagari', name: 'Anek Devanagari' },
+  tamil:      { range: /[஀-௿]/, file: 'AnekTamil',      name: 'Anek Tamil' },
+  kannada:    { range: /[ಀ-೿]/, file: 'AnekKannada',    name: 'Anek Kannada' },
+  malayalam:  { range: /[ഀ-ൿ]/, file: 'AnekMalayalam',  name: 'Anek Malayalam' },
+  bangla:     { range: /[ঀ-৿]/, file: 'AnekBangla',     name: 'Anek Bangla' },
+  gujarati:   { range: /[઀-૿]/, file: 'AnekGujarati',   name: 'Anek Gujarati' },
+  gurmukhi:   { range: /[਀-੿]/, file: 'AnekGurmukhi',   name: 'Anek Gurmukhi' },
+};
+function detectScripts(cues) {
+  const text = cues.map(c => c.text).join(' ');
+  const out = [];
+  for (const [k, v] of Object.entries(ANEK_FONTS)) if (v.range.test(text)) out.push(k);
+  return out;
+}
+
+// ─────────────── State ───────────────
+const state = {
+  file: null,
+  engine: 'srt',
+  apiKey: localStorage.getItem('captionai.geminiKey') || '',
+  srtText: '',
+  cues: [],
+  words: [],
+  styleId: 'purple-box',
+  styleOverride: {},  // user-tweaked values that layer on top of the selected preset
+  tab: 'transcript',
+  logs: [],
+};
+
+// ─────────────── Helpers ───────────────
+const $ = (id) => document.getElementById(id);
+const log = (msg) => { state.logs.push(msg); renderDebugLog(); };
+
+function setError(msg) {
+  $('errorMessage').textContent = msg;
+  $('errorArea').classList.remove('hidden');
+  $('successLogs').classList.add('hidden');
+}
+function clearError() {
+  $('errorArea').classList.add('hidden');
+}
+function setStatus(text, progress) {
+  $('statusArea').classList.remove('hidden');
+  $('statusText').textContent = text;
+  if (progress != null) {
+    $('progressBar').classList.remove('hidden');
+    $('progressBar').firstElementChild.style.width = `${(progress * 100).toFixed(1)}%`;
+  } else {
+    $('progressBar').classList.add('hidden');
+  }
+}
+function clearStatus() {
+  $('statusArea').classList.add('hidden');
+  $('progressBar').classList.add('hidden');
+}
+function renderDebugLog() {
+  const text = state.logs.join('\n');
+  $('debugLog').textContent = text;
+  $('debugLog2').textContent = text;
+  if (state.logs.length > 0 && $('errorArea').classList.contains('hidden')) {
+    $('successLogs').classList.remove('hidden');
+  }
+}
+
+// ─────────────── SRT parsing ───────────────
+function parseTimeStr(ts) {
+  const n = ts.replace(',', '.').trim();
+  const parts = n.split(':').map(Number);
+  if (parts.some(isNaN)) return NaN;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0];
+}
+function estimateWords(cue, cueIndex) {
+  const tokens = cue.text.split(/\s+/).filter(Boolean);
+  if (!tokens.length) return [];
+  const totalChars = tokens.reduce((a, w) => a + Math.max(1, w.length), 0);
+  const dur = Math.max(0.1, cue.end - cue.start);
+  let t = cue.start;
+  return tokens.map((tok) => {
+    const frac = Math.max(1, tok.length) / totalChars;
+    const wordDur = dur * frac;
+    const out = { start: t, end: t + wordDur, text: tok, cueIndex };
+    t += wordDur;
+    return out;
+  });
+}
+function parseSrt(input) {
+  const cleaned = input.replace(/^\uFEFF/, '').replace(/^WEBVTT.*$/m, '').replace(/\r\n?/g, '\n').trim();
+  if (!cleaned) return { cues: [], words: [] };
+  const blocks = cleaned.split(/\n\s*\n/);
+  const cues = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (!lines.length) continue;
+    let i = 0;
+    if (/^\d+$/.test(lines[i])) i++;
+    if (i >= lines.length) continue;
+    const m = lines[i].match(/(\d{1,2}:\d{2}(?::\d{2})?[,.]?\d*)\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[,.]?\d*)/);
+    if (!m) continue;
+    const start = parseTimeStr(m[1]);
+    const end = parseTimeStr(m[2]);
+    if (!isFinite(start) || !isFinite(end) || end <= start) continue;
+    const text = lines.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').replace(/\{[^}]+\}/g, '').trim();
+    if (!text) continue;
+    cues.push({ start, end, text });
+  }
+  const words = [];
+  cues.forEach((c, idx) => { for (const w of estimateWords(c, idx)) words.push(w); });
+  return { cues, words };
+}
+
+// ─────────────── Time formatting ───────────────
+const pad = (n, w = 2) => String(Math.floor(n)).padStart(w, '0');
+function fmtSrt(s) { s = Math.max(0, s); return `${pad(s/3600)}:${pad((s%3600)/60)}:${pad(s%60)},${pad((s - Math.floor(s)) * 1000, 3)}`; }
+function fmtVtt(s) { s = Math.max(0, s); return `${pad(s/3600)}:${pad((s%3600)/60)}:${pad(s%60)}.${pad((s - Math.floor(s)) * 1000, 3)}`; }
+function fmtAss(s) { s = Math.max(0, s); return `${Math.floor(s/3600)}:${pad((s%3600)/60)}:${pad(s%60)}.${pad((s - Math.floor(s)) * 100, 2)}`; }
+
+function cuesToSrt(cues) {
+  return cues.map((c, i) => `${i + 1}\n${fmtSrt(c.start)} --> ${fmtSrt(c.end)}\n${c.text.trim()}\n`).join('\n');
+}
+function cuesToVtt(cues) {
+  return 'WEBVTT\n\n' + cues.map(c => `${fmtVtt(c.start)} --> ${fmtVtt(c.end)}\n${c.text.trim()}\n`).join('\n');
+}
+function cuesToTxt(cues) {
+  return cues.map(c => c.text.trim()).filter(Boolean).join(' ');
+}
+
+function downloadFile(filename, content, mime = 'text/plain') {
+  const blob = content instanceof Blob ? content : new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// ─────────────── Audio decoding (for Gemini) ───────────────
+async function decodeAudioFromFile(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const tmp = new Ctx();
+  let decoded;
+  try { decoded = await tmp.decodeAudioData(arrayBuffer.slice(0)); }
+  finally { await tmp.close(); }
+  const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+  const src = offline.createBufferSource();
+  src.buffer = decoded; src.connect(offline.destination); src.start();
+  const rendered = await offline.startRendering();
+  return rendered.getChannelData(0).slice();
+}
+
+// ─────────────── Gemini ───────────────
+const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+function getModel() { return document.getElementById('geminiModel')?.value || 'gemini-2.0-flash'; }
+
+function float32ToWav(samples, sampleRate = 16000) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeStr(36, 'data'); view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++, offset += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return buffer;
+}
+function bufToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  return btoa(binary);
+}
+
+async function testGeminiKey(key) {
+  if (!key.trim()) return { ok: false, message: 'No key provided' };
+  try {
+    const res = await fetch(`${GEMINI_BASE}/${getModel()}:generateContent?key=${encodeURIComponent(key.trim())}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: 'Reply with the word OK only.' }] }], generationConfig: { maxOutputTokens: 10, temperature: 0 } })
+    });
+    const body = await res.text();
+    if (!res.ok) {
+      let m = `${res.status} ${res.statusText}`;
+      try { const p = JSON.parse(body); if (p?.error?.message) m = p.error.message; } catch {}
+      return { ok: false, message: m };
+    }
+    const j = JSON.parse(body);
+    const out = j?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+    return { ok: true, message: `Key works. Replied: "${out || '(empty)'}"` };
+  } catch (e) { return { ok: false, message: e.message || String(e) }; }
+}
+
+const LANG_NAMES = { auto: 'auto-detect', hindi: 'Hindi', telugu: 'Telugu', tamil: 'Tamil', kannada: 'Kannada', malayalam: 'Malayalam', marathi: 'Marathi', bengali: 'Bengali', gujarati: 'Gujarati', punjabi: 'Punjabi', urdu: 'Urdu', english: 'English' };
+
+async function transcribeWithGemini(file, key, language) {
+  setStatus('Decoding audio…');
+  const audio = await decodeAudioFromFile(file);
+  setStatus('Encoding to WAV…');
+  const wav = float32ToWav(audio);
+  log(`[gemini] WAV: ${(wav.byteLength/1024/1024).toFixed(2)} MB`);
+  if (wav.byteLength > 19 * 1024 * 1024) throw new Error(`Audio too long for inline mode (${(wav.byteLength/1024/1024).toFixed(1)} MB > 19 MB). Trim to ~10 minutes.`);
+  setStatus('Base64-encoding…');
+  const base64 = bufToBase64(wav);
+  setStatus(`Calling ${getModel()}…`);
+  const lang = LANG_NAMES[language] || language;
+  const prompt = `Transcribe the attached audio. ${lang === 'auto-detect' ? 'Detect the language and use its native script.' : `The audio is in ${lang}. Use the native script. Do not translate.`}
+
+Return ONLY a valid JSON object matching this schema:
+{
+  "language": "detected language",
+  "cues": [
+    { "start": 0.5, "end": 2.3, "text": "the phrase", "words": [ {"start":0.5,"end":1.0,"text":"word1"} ] }
+  ]
+}
+
+Rules: each cue ≈2-6 words ≤42 chars; timestamps in seconds; include per-word timings; native script.`;
+
+  const body = {
+    contents: [{ parts: [{ inlineData: { mimeType: 'audio/wav', data: base64 } }, { text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 8192 }
+  };
+  const res = await fetch(`${GEMINI_BASE}/${getModel()}:generateContent?key=${encodeURIComponent(key.trim())}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  const rawBody = await res.text();
+  log(`[gemini] HTTP ${res.status}, ${rawBody.length} chars`);
+  if (!res.ok) {
+    let m = `Gemini ${res.status}: ${res.statusText}`;
+    try { const p = JSON.parse(rawBody); if (p?.error?.message) m = p.error.message; } catch {}
+    log(`[gemini] error body: ${rawBody.slice(0, 500)}`);
+    throw new Error(m);
+  }
+  const j = JSON.parse(rawBody);
+  const text = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) {
+    const block = j?.promptFeedback?.blockReason;
+    throw new Error(block ? `Blocked: ${block}` : 'No content returned');
+  }
+  let parsed;
+  try { parsed = JSON.parse(text); }
+  catch {
+    const m = text.match(/\{[\s\S]*\}/);
+    parsed = JSON.parse(m ? m[0] : text);
+  }
+  const cues = (parsed.cues || []).map(c => ({ start: c.start, end: c.end, text: c.text }));
+  const words = [];
+  (parsed.cues || []).forEach((c, idx) => {
+    const ws = c.words && c.words.length ? c.words : estimateWords(c, idx);
+    for (const w of ws) words.push({ start: w.start, end: w.end, text: w.text, cueIndex: idx });
+  });
+  log(`[gemini] Parsed ${cues.length} cues, language=${parsed.language || '?'}`);
+  return { cues, words };
+}
+
+// ─────────────── ASS generation ───────────────
+function cssToAssColor(css) {
+  let c = css.replace('#', '');
+  if (c.length === 3) c = c.split('').map(x => x + x).join('');
+  if (c.length === 6) c += 'FF';
+  if (c.length !== 8) return '&H00FFFFFF';
+  const r = c.slice(0, 2), g = c.slice(2, 4), b = c.slice(4, 6), a = c.slice(6, 8);
+  const aa = (255 - parseInt(a, 16)).toString(16).padStart(2, '0').toUpperCase();
+  return `&H${aa}${b.toUpperCase()}${g.toUpperCase()}${r.toUpperCase()}`;
+}
+function rgbaToHex(css) {
+  if (css.startsWith('#')) return css;
+  const m = css.match(/rgba?\(([^)]+)\)/i);
+  if (!m) return '#000000FF';
+  const p = m[1].split(',').map(s => s.trim());
+  const r = +p[0], g = +p[1], b = +p[2], a = p[3] != null ? Math.round(parseFloat(p[3]) * 255) : 255;
+  return '#' + [r, g, b, a].map(n => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0')).join('');
+}
+function assAlignment(s) {
+  const h = { left: 1, center: 2, right: 3 }[s.alignH];
+  const v = { bottom: 0, middle: 3, top: 6 }[s.alignV];
+  return h + v;
+}
+function buildAss(cues, words, style, w, h) {
+  const fz = Math.round((style.fontSize / 100) * h);
+  const mv = Math.round((style.marginV / 100) * h);
+  const primary = cssToAssColor(style.color);
+  const active = cssToAssColor(style.activeColor || '#10b981');
+  const outline = cssToAssColor(style.outlineColor);
+  const back = style.background ? cssToAssColor(rgbaToHex(style.background)) : '&H80000000';
+  const bs = style.background ? 3 : 1;
+  const ow = style.background ? Math.round((style.backgroundPadding || 6) / 2) : style.outlineWidth;
+  const align = assAlignment(style);
+  const fn = style.font.split(',')[0].trim().replace(/'/g, '').replace(/[,:{}]/g, '');
+  const bold = style.bold ? -1 : 0;
+  const italic = style.italic ? -1 : 0;
+  const sp = style.letterSpacing || 0;
+  const sh = style.shadowOffset || 0;
+  const scale = style.activeScale || 1.15;
+  const sp_pct = Math.round(scale * 100);
+  const hasPill = style.karaoke && !!style.activeBackground && words.length;
+  const pill = hasPill ? cssToAssColor(style.activeBackground) : '';
+  const pad = style.activePadding || 10;
+  const activeBox = hasPill ? `\nStyle: ActiveBox,${fn},${fz},${active},${active},${pill},${pill},${bold},${italic},0,0,100,100,${sp},0,3,${pad},0,${align},20,20,${mv},1` : '';
+  const apply = (t) => style.uppercase ? t.toUpperCase() : t;
+  const clean = (t) => t.replace(/[{}]/g, '');
+
+  let header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: ${w}
+PlayResY: ${h}
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,${fn},${fz},${primary},${primary},${outline},${back},${bold},${italic},0,0,100,100,${sp},0,${bs},${ow},${sh},${align},20,20,${mv},1${activeBox}
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+  const events = [];
+  if (style.karaoke && words.length) {
+    const byCue = cues.map(() => []);
+    for (const wd of words) if (byCue[wd.cueIndex]) byCue[wd.cueIndex].push(wd);
+    for (let ci = 0; ci < cues.length; ci++) {
+      const cw = byCue[ci]; if (!cw.length) continue;
+      for (let wi = 0; wi < cw.length; wi++) {
+        const wo = cw[wi], nx = cw[wi + 1];
+        const eS = wi === 0 ? cues[ci].start : wo.start;
+        const eE = nx ? nx.start : cues[ci].end;
+        if (eE <= eS) continue;
+        const t = cw.map((ww, i) => {
+          const safe = clean(apply(ww.text));
+          if (i === wi) {
+            if (hasPill) return `{\\rActiveBox\\fscx${sp_pct}\\fscy${sp_pct}}${safe}{\\rDefault}`;
+            return `{\\c${active}\\fscx${sp_pct}\\fscy${sp_pct}}${safe}{\\r}`;
+          }
+          return safe;
+        }).join(' ');
+        events.push(`Dialogue: 0,${fmtAss(eS)},${fmtAss(eE)},Default,,0,0,0,,${t}`);
+      }
+    }
+  } else {
+    for (const c of cues) {
+      if (c.end <= c.start) continue;
+      events.push(`Dialogue: 0,${fmtAss(c.start)},${fmtAss(c.end)},Default,,0,0,0,,${clean(apply(c.text))}`);
+    }
+  }
+  return header + events.join('\n') + '\n';
+}
+
+// ─────────────── Burn into video (Canvas + MediaRecorder) ───────────────
+// We use MediaRecorder to re-encode the video while drawing captions onto a canvas.
+// No workers, no ffmpeg.wasm, no CDN — works from file:// or any host. Output is
+// MP4 in Chrome 117+, WebM elsewhere. Both play in VLC and modern editors.
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawCaption(ctx, time, cues, words, style, w, h) {
+  const activeIdx = cues.findIndex(c => time >= c.start && time <= c.end);
+  if (activeIdx < 0) return;
+  const cue = cues[activeIdx];
+  const fontPx = (style.fontSize / 100) * h;
+  const weight = style.bold ? 'bold' : '500';
+  const italic = style.italic ? 'italic ' : '';
+  ctx.font = `${italic}${weight} ${fontPx}px ${style.font}`;
+  ctx.textBaseline = 'alphabetic';
+
+  // Position
+  const marginVpx = (style.marginV / 100) * h;
+  let yBaseline;
+  if (style.alignV === 'top') yBaseline = marginVpx + fontPx;
+  else if (style.alignV === 'bottom') yBaseline = h - marginVpx;
+  else yBaseline = h / 2 + fontPx / 3;
+
+  // Build word list to draw
+  let toDraw;
+  if (style.karaoke && words.length) {
+    const cueWords = words.filter(wd => wd.cueIndex === activeIdx);
+    let activeWordIdx = -1;
+    for (let i = 0; i < cueWords.length; i++) {
+      if (time >= cueWords[i].start && time <= cueWords[i].end) { activeWordIdx = i; break; }
+      if (time >= cueWords[i].start) activeWordIdx = i;
+    }
+    toDraw = cueWords.map((wd, i) => ({
+      text: style.uppercase ? wd.text.toUpperCase() : wd.text,
+      isActive: i === activeWordIdx,
+    }));
+  } else {
+    toDraw = [{ text: style.uppercase ? cue.text.toUpperCase() : cue.text, isActive: false }];
+  }
+
+  // Measure
+  const spaceW = ctx.measureText(' ').width;
+  const widths = toDraw.map(d => ctx.measureText(d.text).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * (toDraw.length - 1);
+
+  // X start based on alignment
+  let xStart;
+  if (style.alignH === 'left') xStart = w * 0.05;
+  else if (style.alignH === 'right') xStart = w * 0.95 - totalW;
+  else xStart = (w - totalW) / 2;
+
+  // Draw each word: pill bg → outline → fill
+  let x = xStart;
+  for (let i = 0; i < toDraw.length; i++) {
+    const word = toDraw[i];
+    const wordW = widths[i];
+
+    if (word.isActive && style.activeBackground) {
+      const padX = (style.activePadding || 10);
+      const padY = padX * 0.55;
+      const radius = style.activeRadius || 8;
+      ctx.fillStyle = style.activeBackground;
+      drawRoundedRect(
+        ctx,
+        x - padX,
+        yBaseline - fontPx + padY * 0.3,
+        wordW + padX * 2,
+        fontPx * 1.05,
+        radius,
+      );
+      ctx.fill();
+    }
+
+    if (style.outlineWidth > 0) {
+      ctx.lineWidth = style.outlineWidth * 2;
+      ctx.strokeStyle = style.outlineColor;
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.strokeText(word.text, x, yBaseline);
+    }
+
+    ctx.fillStyle = word.isActive ? (style.activeColor || '#10b981') : style.color;
+    ctx.fillText(word.text, x, yBaseline);
+
+    x += wordW + spaceW;
+  }
+}
+
+function pickRecorderMime() {
+  const candidates = [
+    'video/mp4;codecs=avc1.640028,mp4a.40.2',
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ];
+  for (const m of candidates) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
+  }
+  return '';
+}
+async function probeDimensions(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.preload = 'metadata'; v.src = url;
+    v.onloadedmetadata = () => { resolve({ width: v.videoWidth || 1920, height: v.videoHeight || 1080 }); URL.revokeObjectURL(url); };
+    v.onerror = () => { resolve({ width: 1920, height: 1080 }); URL.revokeObjectURL(url); };
+  });
+}
+
+async function burnVideo() {
+  if (!state.file || !isVideo(state.file) || !state.cues.length) return;
+  clearError();
+  state.logs = [];
+  setStatus('Preparing burn-in…', 0);
+  try {
+    const mime = pickRecorderMime();
+    if (!mime) throw new Error('Your browser does not support MediaRecorder for video. Try Chrome or Edge.');
+    log(`[burn] Using mime: ${mime}`);
+
+    // Hidden video element to play the source.
+    const video = document.createElement('video');
+    video.src = URL.createObjectURL(state.file);
+    video.crossOrigin = 'anonymous';
+    video.muted = false;
+    video.preload = 'auto';
+    await new Promise((res, rej) => {
+      video.onloadedmetadata = () => res();
+      video.onerror = () => rej(new Error('Failed to decode source video'));
+    });
+    log(`[burn] Source: ${video.videoWidth}×${video.videoHeight}, duration ${video.duration.toFixed(1)}s`);
+
+    // Canvas mirrors the video so we can paint captions over each frame.
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    // Make sure web fonts (Anek family) are loaded before drawing — Canvas uses the
+    // font registry at draw time and will fall back to default if Anek isn't ready.
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; log('[burn] Web fonts ready'); } catch {}
+    }
+
+    // captureStream from canvas + audio track from video element.
+    const canvasStream = canvas.captureStream(30);
+    let audioTrack = null;
+    try {
+      const vs = video.captureStream ? video.captureStream() : null;
+      if (vs) {
+        const at = vs.getAudioTracks();
+        if (at.length) audioTrack = at[0];
+      }
+    } catch (e) {
+      log(`[burn] captureStream audio failed: ${e.message}`);
+    }
+    const combined = new MediaStream();
+    canvasStream.getVideoTracks().forEach(t => combined.addTrack(t));
+    if (audioTrack) combined.addTrack(audioTrack);
+    log(`[burn] Stream: ${combined.getVideoTracks().length} video + ${combined.getAudioTracks().length} audio tracks`);
+
+    // Bitrate per quality preset. "Original" targets ~visually-lossless re-encode.
+    // Bits per pixel-second tuning (1080p × 30fps × bpp = total bits/sec):
+    //   standard: 0.10 bpp (~6.2 Mbps @ 1080p)
+    //   high:     0.20 bpp (~12 Mbps @ 1080p)
+    //   original: 0.40 bpp (~25 Mbps @ 1080p) — matches typical phone camera quality
+    const qualityChoice = $('burnQuality').value || 'original';
+    const bppMap = { standard: 0.10, high: 0.20, original: 0.40 };
+    const bpp = bppMap[qualityChoice] || 0.40;
+    const videoBps = Math.max(6_000_000, Math.round(canvas.width * canvas.height * 30 * bpp));
+    const audioBps = 256_000; // high-quality stereo Opus
+    log(`[burn] Quality "${qualityChoice}" → video ${(videoBps/1e6).toFixed(1)} Mbps, audio ${(audioBps/1e3)} kbps`);
+
+    const chunks = [];
+    const recorder = new MediaRecorder(combined, {
+      mimeType: mime,
+      videoBitsPerSecond: videoBps,
+      audioBitsPerSecond: audioBps,
+    });
+    recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+    let raf = 0;
+    const style = getStyle();
+    function drawFrame() {
+      if (video.ended) return;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      drawCaption(ctx, video.currentTime, state.cues, state.words, style, canvas.width, canvas.height);
+      const p = video.duration ? video.currentTime / video.duration : 0;
+      setStatus(`Encoding (real-time)… ${Math.round(p * 100)}%`, p);
+      raf = requestAnimationFrame(drawFrame);
+    }
+
+    // Start recorder, then play. Important order so we capture from t=0.
+    video.currentTime = 0;
+    await new Promise(res => { video.onseeked = res; });
+    recorder.start(250);
+    log('[burn] Recorder started');
+
+    const playPromise = video.play();
+    drawFrame();
+    if (playPromise) {
+      try { await playPromise; } catch (e) {
+        throw new Error('Autoplay blocked by browser. Click anywhere on the page first, then try again.');
+      }
+    }
+
+    await new Promise(res => { video.onended = res; });
+    cancelAnimationFrame(raf);
+    log('[burn] Source playback complete');
+
+    await new Promise(res => {
+      recorder.onstop = res;
+      recorder.stop();
+    });
+    log(`[burn] Recorded ${chunks.length} chunks, ${chunks.reduce((a,b)=>a+b.size,0)} bytes`);
+
+    URL.revokeObjectURL(video.src);
+    const blob = new Blob(chunks, { type: mime });
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const baseName = state.file.name.replace(/\.[^.]+$/, '');
+    downloadFile(`${baseName}-subbed.${ext}`, blob, mime);
+    clearStatus();
+  } catch (e) {
+    setError(e.message || String(e));
+    clearStatus();
+  }
+}
+
+// ─────────────── Preview rendering ───────────────
+function getStyle() {
+  const base = PRESETS.find(p => p.id === state.styleId) || PRESETS[0];
+  return { ...base, ...state.styleOverride };
+}
+function styleToCss(style, h) {
+  const fz = (style.fontSize / 100) * h;
+  const mv = (style.marginV / 100) * h;
+  const shadows = [];
+  if (style.outlineWidth > 0) {
+    for (let dx = -style.outlineWidth; dx <= style.outlineWidth; dx++) {
+      for (let dy = -style.outlineWidth; dy <= style.outlineWidth; dy++) {
+        if (dx === 0 && dy === 0) continue;
+        shadows.push(`${dx}px ${dy}px 0 ${style.outlineColor}`);
+      }
+    }
+  }
+  if (style.shadowOffset) shadows.push(`${style.shadowOffset}px ${style.shadowOffset}px ${style.shadowOffset}px #000`);
+  const css = {
+    textAlign: style.alignH,
+    color: style.color,
+    fontFamily: style.font,
+    fontSize: `${fz}px`,
+    fontWeight: style.bold ? 800 : 500,
+    fontStyle: style.italic ? 'italic' : 'normal',
+    textTransform: style.uppercase ? 'uppercase' : 'none',
+    letterSpacing: style.letterSpacing ? `${style.letterSpacing}px` : '',
+    textShadow: shadows.join(', '),
+  };
+  let positional;
+  if (style.alignV === 'bottom') positional = `bottom:${mv}px;`;
+  else if (style.alignV === 'top') positional = `top:${mv}px;`;
+  else positional = `top:50%;transform:translateY(-50%);`;
+  return Object.entries(css).map(([k, v]) => v ? `${k.replace(/([A-Z])/g, '-$1').toLowerCase()}:${v}` : '').filter(Boolean).join(';') + ';' + positional;
+}
+function styleToBoxCss(style) {
+  if (!style.background) return '';
+  return `display:inline-block;background:${style.background};padding:${(style.backgroundPadding||6)*0.5}px ${(style.backgroundPadding||6)*1.2}px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;`;
+}
+
+function renderCaptionOverlay(currentTime) {
+  const overlay = $('captionOverlay');
+  const style = getStyle();
+  const wrap = $('videoWrap');
+  const h = wrap.clientHeight;
+  overlay.setAttribute('style', styleToCss(style, h));
+  const activeIdx = state.cues.findIndex(c => currentTime >= c.start && currentTime <= c.end);
+  if (activeIdx < 0) { overlay.innerHTML = ''; return; }
+  const cue = state.cues[activeIdx];
+  if (style.karaoke && state.words.length) {
+    const cueWords = state.words.filter(w => w.cueIndex === activeIdx);
+    let activeWordIdx = -1;
+    for (let i = 0; i < cueWords.length; i++) {
+      if (currentTime >= cueWords[i].start && currentTime <= cueWords[i].end) { activeWordIdx = i; break; }
+      if (currentTime >= cueWords[i].start) activeWordIdx = i;
+    }
+    const html = cueWords.map((w, i) => {
+      const isActive = i === activeWordIdx;
+      const text = style.uppercase ? w.text.toUpperCase() : w.text;
+      const bg = isActive && style.activeBackground;
+      const styles = [
+        `color:${isActive ? (style.activeColor || '#10b981') : style.color}`,
+        `transform:scale(${isActive ? (style.activeScale || 1.15) : 1})`,
+      ];
+      if (bg) {
+        styles.push(`background:${style.activeBackground}`);
+        styles.push(`padding:${(style.activePadding||8)*0.4}px ${style.activePadding||8}px`);
+        styles.push(`border-radius:${style.activeRadius||8}px`);
+        styles.push('-webkit-box-decoration-break:clone');
+        styles.push('box-decoration-break:clone');
+      }
+      return `<span class="word" style="${styles.join(';')}">${escapeHtml(text)}</span>`;
+    }).join('');
+    overlay.innerHTML = html;
+  } else {
+    const text = style.uppercase ? cue.text.toUpperCase() : cue.text;
+    const box = styleToBoxCss(style);
+    overlay.innerHTML = `<span style="${box}">${escapeHtml(text)}</span>`;
+  }
+}
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+// ─────────────── Preview tick ───────────────
+let rafId = 0;
+function startPreviewTick() {
+  cancelAnimationFrame(rafId);
+  const v = $('previewVideo');
+  if (!v || !v.src) return;
+  const tick = () => {
+    renderCaptionOverlay(v.currentTime);
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+// ─────────────── UI rendering ───────────────
+function renderPresets() {
+  const grid = $('presetGrid');
+  grid.innerHTML = '';
+  for (const p of PRESETS) {
+    const card = document.createElement('button');
+    card.className = 'preset' + (p.id === state.styleId ? ' active' : '');
+    card.dataset.id = p.id;
+    const previewH = 80;
+    const css = styleToCss(p, previewH);
+    const box = styleToBoxCss(p);
+    const sample = p.uppercase ? 'SAMPLE' : 'Sample';
+    let html = `<div class="preset-name">${p.name}</div>`;
+    if (p.karaoke && p.activeBackground) {
+      html += `<div class="preset-text" style="${css}">
+        <span style="color:${p.color}">${sample} </span><span style="color:${p.activeColor};background:${p.activeBackground};padding:2px 6px;border-radius:6px;">word</span>
+      </div>`;
+    } else if (p.karaoke) {
+      html += `<div class="preset-text" style="${css}">
+        <span style="color:${p.color}">${sample} </span><span style="color:${p.activeColor};">word</span>
+      </div>`;
+    } else {
+      html += `<div class="preset-text" style="${css}"><span style="${box}">${sample}</span></div>`;
+    }
+    card.innerHTML = html;
+    card.addEventListener('click', () => {
+      state.styleId = p.id;
+      state.styleOverride = {};
+      renderPresets();
+      syncAdjustPanel();
+      renderCaptionOverlay($('previewVideo').currentTime || 0);
+    });
+    grid.appendChild(card);
+  }
+}
+
+function renderTranscript() {
+  $('transcriptEditor').value = cuesToTxt(state.cues);
+  $('transcriptStatus').textContent = '';
+}
+
+// LCS-based alignment: for each new word, find the best matching old word
+// (preserving order) and reuse its timestamp. Inserted words get interpolated
+// between their nearest matched neighbours. This keeps audio sync intact even
+// when the user fixes typos, swaps words, or adds/deletes a few.
+function normalizeForMatch(s) {
+  return s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+function alignTokensToWords(oldWords, newTokens) {
+  const m = oldWords.length, n = newTokens.length;
+  if (!m) {
+    // No prior anchors — distribute evenly across [0, 1].
+    return newTokens.map((t, i) => ({ start: i, end: i + 0.4, text: t, cueIndex: 0 }));
+  }
+  const oldNorm = oldWords.map(w => normalizeForMatch(w.text));
+  const newNorm = newTokens.map(normalizeForMatch);
+
+  // LCS DP table
+  const dp = Array.from({ length: m + 1 }, () => new Int32Array(n + 1));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = oldNorm[i - 1] === newNorm[j - 1]
+        ? dp[i - 1][j - 1] + 1
+        : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  // Backtrack to capture matched pairs.
+  const matchedNewToOld = new Array(n).fill(-1);
+  let i = m, j = n;
+  while (i > 0 && j > 0) {
+    if (oldNorm[i - 1] === newNorm[j - 1]) {
+      matchedNewToOld[j - 1] = i - 1;
+      i--; j--;
+    } else if (dp[i - 1][j] > dp[i][j - 1]) i--;
+    else j--;
+  }
+
+  // Pass 1 — fill anchors from matched pairs.
+  const result = newTokens.map(t => ({ start: null, end: null, text: t, cueIndex: 0 }));
+  for (let k = 0; k < n; k++) {
+    const oldIdx = matchedNewToOld[k];
+    if (oldIdx >= 0) {
+      result[k].start = oldWords[oldIdx].start;
+      result[k].end = oldWords[oldIdx].end;
+    }
+  }
+
+  // Pass 2 — fill gaps via linear interpolation between anchors.
+  const firstAnchor = result.findIndex(r => r.start != null);
+  const lastAnchor = (() => { for (let k = n - 1; k >= 0; k--) if (result[k].start != null) return k; return -1; })();
+
+  // Before the first anchor: extend backward at the source's avg word duration.
+  const avgDur = (oldWords[oldWords.length - 1].end - oldWords[0].start) / Math.max(1, m);
+  if (firstAnchor > 0) {
+    const anchorStart = result[firstAnchor].start;
+    for (let k = firstAnchor - 1; k >= 0; k--) {
+      result[k].end = result[k + 1].start ?? anchorStart;
+      result[k].start = Math.max(0, result[k].end - avgDur);
+    }
+  } else if (firstAnchor < 0) {
+    // No matches at all — distribute across the original audio span.
+    const oldStart = oldWords[0].start;
+    const oldEnd = oldWords[oldWords.length - 1].end;
+    const span = Math.max(0.1, oldEnd - oldStart);
+    for (let k = 0; k < n; k++) {
+      result[k].start = oldStart + (k / n) * span;
+      result[k].end = oldStart + ((k + 1) / n) * span;
+    }
+    return result;
+  }
+
+  // After the last anchor: extend forward at avg word duration.
+  if (lastAnchor < n - 1) {
+    for (let k = lastAnchor + 1; k < n; k++) {
+      result[k].start = result[k - 1].end;
+      result[k].end = result[k].start + avgDur;
+    }
+  }
+
+  // Between anchors: distribute proportionally by character length.
+  let k = 0;
+  while (k < n) {
+    if (result[k].start != null) { k++; continue; }
+    let runStart = k;
+    while (k < n && result[k].start == null) k++;
+    const runEnd = k - 1;
+    const prevEnd = result[runStart - 1].end;
+    const nextStart = result[k].start;
+    const span = Math.max(0, nextStart - prevEnd);
+    const totalChars = result.slice(runStart, runEnd + 1).reduce((a, w) => a + Math.max(1, w.text.length), 0);
+    let t = prevEnd;
+    for (let r = runStart; r <= runEnd; r++) {
+      const frac = Math.max(1, result[r].text.length) / totalChars;
+      const dur = span * frac;
+      result[r].start = t;
+      result[r].end = t + dur;
+      t += dur;
+    }
+  }
+
+  return result;
+}
+
+function applyTranscriptEdits(newText) {
+  const tokens = newText.trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) {
+    $('transcriptStatus').textContent = '✗ Empty transcript';
+    $('transcriptStatus').className = 'small err';
+    return;
+  }
+  const oldWords = state.words.slice();
+  const aligned = alignTokensToWords(oldWords, tokens);
+
+  // Re-split into 3-word cues using the aligned (timing-correct) word stream.
+  const newCues = [];
+  const newWords = aligned.map(w => ({ ...w }));
+  for (let i = 0; i < newWords.length; i += 3) {
+    const chunk = newWords.slice(i, i + 3);
+    if (!chunk.length) continue;
+    const cIdx = newCues.length;
+    newCues.push({
+      start: chunk[0].start,
+      end: chunk[chunk.length - 1].end,
+      text: chunk.map(w => w.text).join(' '),
+    });
+    chunk.forEach(w => (w.cueIndex = cIdx));
+  }
+  state.cues = newCues;
+  state.words = newWords;
+
+  // Diagnostic: how many new words inherited an old timestamp directly?
+  const matched = aligned.filter(a => a.text && oldWords.some(o => normalizeForMatch(o.text) === normalizeForMatch(a.text))).length;
+  $('transcriptStatus').textContent = `✓ Applied ${tokens.length} words → ${newCues.length} cues (${matched} word timings preserved)`;
+  $('transcriptStatus').className = 'small ok';
+  renderEditor();
+  renderCaptionOverlay($('previewVideo').currentTime || 0);
+}
+function renderEditor() {
+  const tbl = $('editorTable');
+  tbl.innerHTML = '';
+  state.cues.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'editor-row';
+    row.innerHTML = `
+      <div class="idx">${i + 1}</div>
+      <input type="text" value="${fmtSrt(c.start)}" data-idx="${i}" data-field="start">
+      <input type="text" value="${fmtSrt(c.end)}" data-idx="${i}" data-field="end">
+      <input type="text" value="${escapeHtml(c.text)}" data-idx="${i}" data-field="text">
+      <div class="editor-actions">
+        <button data-action="up" data-idx="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button data-action="del" data-idx="${i}" class="danger">✕</button>
+      </div>
+    `;
+    tbl.appendChild(row);
+  });
+  tbl.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('change', (e) => {
+      const idx = +e.target.dataset.idx;
+      const field = e.target.dataset.field;
+      if (field === 'text') state.cues[idx].text = e.target.value;
+      else {
+        const t = parseTimeStr(e.target.value);
+        if (isFinite(t) && t >= 0) state.cues[idx][field] = t;
+      }
+      // re-derive words
+      state.words = [];
+      state.cues.forEach((c, i) => { for (const w of estimateWords(c, i)) state.words.push(w); });
+    });
+  });
+  tbl.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const idx = +e.target.dataset.idx;
+      const action = e.target.dataset.action;
+      if (action === 'del') state.cues.splice(idx, 1);
+      else if (action === 'up' && idx > 0) {
+        const prev = state.cues[idx - 1], cur = state.cues[idx];
+        state.cues[idx - 1] = { start: prev.start, end: cur.end, text: `${prev.text} ${cur.text}`.trim() };
+        state.cues.splice(idx, 1);
+      }
+      state.words = [];
+      state.cues.forEach((c, i) => { for (const w of estimateWords(c, i)) state.words.push(w); });
+      renderEditor();
+    });
+  });
+}
+
+function showResults() {
+  $('resultsCard').classList.remove('hidden');
+  if (isVideo(state.file)) {
+    $('previewCard').classList.remove('hidden');
+    $('emptyPreview').classList.add('hidden');
+    $('burnBtn').classList.remove('hidden');
+    $('burnQuality').classList.remove('hidden');
+    const pv = $('previewVideo');
+    pv.src = URL.createObjectURL(state.file);
+    // Match the wrapper aspect to the real video so portrait videos use the full panel.
+    pv.onloadedmetadata = () => {
+      const ar = (pv.videoWidth || 16) / (pv.videoHeight || 9);
+      $('videoWrap').style.setProperty('--video-aspect', `${pv.videoWidth} / ${pv.videoHeight}`);
+      log(`[preview] video aspect: ${pv.videoWidth}×${pv.videoHeight} (${ar.toFixed(2)})`);
+    };
+  } else {
+    $('previewCard').classList.add('hidden');
+    $('emptyPreview').classList.remove('hidden');
+    $('burnBtn').classList.add('hidden');
+    $('burnQuality').classList.add('hidden');
+  }
+  state.tab = 'transcript';
+  switchTab(state.tab);
+  renderPresets();
+  syncAdjustPanel();
+  renderTranscript();
+  renderEditor();
+  startPreviewTick();
+}
+
+function switchTab(name) {
+  state.tab = name;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $('transcriptPane').classList.toggle('hidden', name !== 'transcript');
+  $('editorPane').classList.toggle('hidden', name !== 'editor');
+}
+
+function isVideo(file) { return file && file.type.startsWith('video/'); }
+
+// Re-split long cues into punchy 2-3 word phrases (matches GyanTV / TikTok reels pacing).
+// Re-keys words[] to point at the new cue indices.
+function splitCues(cues, words, maxWords = 3) {
+  const newCues = [];
+  const newWords = [];
+  // Group existing words by source cue.
+  const byCue = cues.map(() => []);
+  for (const w of words) if (byCue[w.cueIndex]) byCue[w.cueIndex].push(w);
+
+  cues.forEach((cue, srcIdx) => {
+    const cueWords = byCue[srcIdx];
+    if (!cueWords || !cueWords.length) {
+      newCues.push({ ...cue });
+      return;
+    }
+    for (let i = 0; i < cueWords.length; i += maxWords) {
+      const chunk = cueWords.slice(i, i + maxWords);
+      const cIdx = newCues.length;
+      newCues.push({
+        start: chunk[0].start,
+        end: chunk[chunk.length - 1].end,
+        text: chunk.map(w => w.text).join(' '),
+      });
+      for (const w of chunk) newWords.push({ ...w, cueIndex: cIdx });
+    }
+  });
+  return { cues: newCues, words: newWords };
+}
+
+// ─────────────── Groq cloud Whisper ───────────────
+async function testGroqKey(key) {
+  if (!key.trim()) return { ok: false, message: 'No key provided' };
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${key.trim()}` },
+    });
+    const body = await res.text();
+    if (!res.ok) {
+      let m = `${res.status} ${res.statusText}`;
+      try { const p = JSON.parse(body); if (p?.error?.message) m = p.error.message; } catch {}
+      return { ok: false, message: m };
+    }
+    const j = JSON.parse(body);
+    const count = j?.data?.length || 0;
+    return { ok: true, message: `Key works. ${count} models available.` };
+  } catch (e) { return { ok: false, message: e.message || String(e) }; }
+}
+
+async function transcribeWithGroq(file, key, model, language) {
+  setStatus('Decoding audio…');
+  const audio = await decodeAudioFromFile(file);
+  setStatus('Encoding to WAV…');
+  const wav = float32ToWav(audio);
+  log(`[groq] WAV: ${(wav.byteLength/1024/1024).toFixed(2)} MB, model=${model}, language=${language}`);
+
+  const form = new FormData();
+  form.append('file', new Blob([wav], { type: 'audio/wav' }), 'audio.wav');
+  form.append('model', model);
+  form.append('response_format', 'verbose_json');
+  form.append('timestamp_granularities[]', 'word');
+  form.append('timestamp_granularities[]', 'segment');
+  if (language && language !== 'auto') form.append('language', language);
+
+  setStatus(`Calling ${model}…`);
+  const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key.trim()}` },
+    body: form,
+  });
+  const rawBody = await res.text();
+  log(`[groq] HTTP ${res.status}, ${rawBody.length} chars`);
+  if (!res.ok) {
+    let m = `Groq ${res.status}: ${res.statusText}`;
+    try { const p = JSON.parse(rawBody); if (p?.error?.message) m = p.error.message; } catch {}
+    log(`[groq] error body: ${rawBody.slice(0, 500)}`);
+    throw new Error(m);
+  }
+  const j = JSON.parse(rawBody);
+  log(`[groq] Detected language: ${j.language || '?'}, ${j.segments?.length || 0} segments, ${j.words?.length || 0} words`);
+
+  // Build cues from segments (≤5s, ≤42 chars). Use word array for karaoke.
+  const cues = [];
+  const allWords = [];
+  const segments = j.segments || [];
+  const words = j.words || [];
+  // Match each word to its containing segment, then merge segments into cues.
+  for (const seg of segments) {
+    const t = (seg.text || '').trim();
+    if (!t) continue;
+    const last = cues[cues.length - 1];
+    if (last && (seg.start - last.end) <= 0.8 && (seg.end - last.start) <= 5 && (last.text.length + 1 + t.length) <= 42) {
+      last.text = last.text + ' ' + t;
+      last.end = seg.end;
+    } else {
+      cues.push({ start: seg.start, end: seg.end, text: t });
+    }
+  }
+  // Tag each word with its cue index.
+  for (const w of words) {
+    const cueIdx = cues.findIndex(c => w.start >= c.start - 0.05 && w.start <= c.end + 0.05);
+    if (cueIdx === -1) continue;
+    allWords.push({ start: w.start, end: w.end, text: w.word.trim(), cueIndex: cueIdx });
+  }
+  // If word array missing, estimate from cues.
+  if (!allWords.length && cues.length) {
+    cues.forEach((c, idx) => { for (const ew of estimateWords(c, idx)) allWords.push(ew); });
+  }
+  log(`[groq] Built ${cues.length} cues, ${allWords.length} words`);
+  return { cues, words: allWords };
+}
+
+// ─────────────── Whisper (browser-side) ───────────────
+let whisperWorker = null;
+let whisperLoadedModel = '';
+
+function getWhisperWorker() {
+  if (whisperWorker) return whisperWorker;
+  // Inline module worker — imports transformers.js from a CDN, runs Whisper, posts back.
+  const workerSrc = `
+    import { pipeline, env } from 'https://esm.sh/@huggingface/transformers@3.3.3';
+    env.allowLocalModels = false;
+    if (env.backends?.onnx?.wasm) env.backends.onnx.wasm.numThreads = 1;
+    let transcriber = null;
+    let loadedModel = '';
+    self.onmessage = async (e) => {
+      try {
+        const msg = e.data;
+        if (msg.type === 'load') {
+          if (transcriber && loadedModel === msg.model) {
+            self.postMessage({ type: 'ready' }); return;
+          }
+          if (transcriber?.dispose) { try { await transcriber.dispose(); } catch {} }
+          transcriber = await pipeline('automatic-speech-recognition', msg.model, {
+            progress_callback: (p) => self.postMessage({ type: 'progress', ...p }),
+            device: 'wasm',
+          });
+          loadedModel = msg.model;
+          self.postMessage({ type: 'ready' });
+        } else if (msg.type === 'transcribe') {
+          if (!transcriber) throw new Error('Model not loaded');
+          const opts = {
+            task: 'transcribe',
+            return_timestamps: 'word',
+            chunk_length_s: 30,
+            stride_length_s: 5,
+          };
+          if (msg.language) opts.language = msg.language;
+          let result;
+          try {
+            result = await transcriber(msg.audio, opts);
+          } catch (err) {
+            if (/cross attentions|output_attentions/i.test(err.message || '')) {
+              opts.return_timestamps = true;
+              result = await transcriber(msg.audio, opts);
+              self.postMessage({ type: 'log', message: 'Word-level not supported by this model; used segment-level' });
+            } else throw err;
+          }
+          const r = Array.isArray(result) ? result[0] : result;
+          self.postMessage({ type: 'done', text: r.text || '', chunks: r.chunks || [] });
+        }
+      } catch (err) {
+        self.postMessage({ type: 'error', message: err.message || String(err) });
+      }
+    };
+  `;
+  const blob = new Blob([workerSrc], { type: 'application/javascript' });
+  whisperWorker = new Worker(URL.createObjectURL(blob), { type: 'module' });
+  return whisperWorker;
+}
+
+async function transcribeWithWhisper(file, model, language) {
+  const worker = getWhisperWorker();
+
+  setStatus('Loading Whisper model…', 0);
+  const progressMap = {};
+  await new Promise((resolve, reject) => {
+    const onMsg = (e) => {
+      const m = e.data;
+      if (m.type === 'progress') {
+        if (m.file && typeof m.progress === 'number') {
+          progressMap[m.file] = m.progress;
+          const vals = Object.values(progressMap);
+          const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+          setStatus(m.status || 'Downloading model…', avg / 100);
+        } else if (m.status) setStatus(m.status);
+      } else if (m.type === 'ready') {
+        worker.removeEventListener('message', onMsg);
+        resolve();
+      } else if (m.type === 'error') {
+        worker.removeEventListener('message', onMsg);
+        reject(new Error(m.message));
+      } else if (m.type === 'log') {
+        log(m.message);
+      }
+    };
+    worker.addEventListener('message', onMsg);
+    worker.postMessage({ type: 'load', model });
+  });
+
+  setStatus('Decoding audio…');
+  const audio = await decodeAudioFromFile(file);
+
+  setStatus('Transcribing…');
+  return new Promise((resolve, reject) => {
+    const onMsg = (e) => {
+      const m = e.data;
+      if (m.type === 'done') {
+        worker.removeEventListener('message', onMsg);
+        const cues = [];
+        const words = [];
+        // Build cues from word-level chunks (≤5s, ≤42 chars per cue)
+        for (const ch of (m.chunks || [])) {
+          const t = (ch.text || '').trim();
+          if (!t) continue;
+          const [s0, e0] = ch.timestamp || [];
+          if (s0 == null) continue;
+          const start = s0;
+          const end = e0 ?? s0 + 0.3;
+          const last = cues[cues.length - 1];
+          const gap = last ? start - last.end : Infinity;
+          if (last && gap <= 0.8 && (end - last.start) <= 5 && (last.text.length + 1 + t.length) <= 42) {
+            last.text = last.text + ' ' + t;
+            last.end = end;
+            words.push({ start, end, text: t, cueIndex: cues.length - 1 });
+          } else {
+            cues.push({ start, end, text: t });
+            words.push({ start, end, text: t, cueIndex: cues.length - 1 });
+          }
+        }
+        log(`[whisper] ${cues.length} cues, ${words.length} words`);
+        resolve({ cues, words, text: m.text });
+      } else if (m.type === 'error') {
+        worker.removeEventListener('message', onMsg);
+        reject(new Error(m.message));
+      } else if (m.type === 'log') {
+        log(m.message);
+      }
+    };
+    worker.addEventListener('message', onMsg);
+    worker.postMessage({
+      type: 'transcribe',
+      audio,
+      language: language === 'auto' ? null : language,
+    });
+  });
+}
+
+// ─────────────── Run handler ───────────────
+async function runEngine() {
+  clearError();
+  state.logs = [];
+  if (!state.file) { setError('Pick a video or audio file first.'); return; }
+  try {
+    if (state.engine === 'srt') {
+      const srt = state.srtText.trim();
+      if (!srt) { setError('Paste or upload an SRT file first.'); return; }
+      const parsed = parseSrt(srt);
+      if (!parsed.cues.length) { setError('No valid cues found in the SRT content.'); return; }
+      const split = splitCues(parsed.cues, parsed.words, 3);
+      state.cues = split.cues; state.words = split.words;
+      log(`Parsed ${cues.length} cues from SRT`);
+      clearStatus();
+      showResults();
+      return;
+    }
+    if (state.engine === 'groq') {
+      const k = $('groqKey').value.trim();
+      if (!k) { setError('Paste your Groq API key first.'); return; }
+      const result = await transcribeWithGroq(state.file, k, $('groqModel').value, $('groqLanguage').value);
+      const split = splitCues(result.cues, result.words, 3);
+      state.cues = split.cues; state.words = split.words;
+      clearStatus();
+      showResults();
+      return;
+    }
+    if (state.engine === 'whisper') {
+      const model = $('whisperModel').value;
+      const language = $('whisperLanguage').value;
+      const result = await transcribeWithWhisper(state.file, model, language);
+      const split = splitCues(result.cues, result.words, 3);
+      state.cues = split.cues; state.words = split.words;
+      clearStatus();
+      showResults();
+      return;
+    }
+    if (state.engine === 'gemini') {
+      if (!state.apiKey.trim()) { setError('Paste your Gemini API key first.'); return; }
+      const result = await transcribeWithGemini(state.file, state.apiKey, $('language').value);
+      const split = splitCues(result.cues, result.words, 3);
+      state.cues = split.cues; state.words = split.words;
+      clearStatus();
+      showResults();
+      return;
+    }
+  } catch (e) {
+    setError(e.message || String(e));
+    clearStatus();
+  }
+}
+
+// ─────────────── Wiring ───────────────
+$('fileInput').addEventListener('change', (e) => {
+  state.file = e.target.files[0] || null;
+  $('fileInfo').textContent = state.file ? `${state.file.name} · ${(state.file.size/1024/1024).toFixed(1)} MB` : '';
+  updateRunButton();
+});
+$('srtFileInput').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  state.srtText = await f.text();
+  $('srtText').value = state.srtText;
+  showSrtLoaded();
+});
+$('srtText').addEventListener('input', (e) => {
+  state.srtText = e.target.value;
+  showSrtLoaded();
+});
+function showSrtLoaded() {
+  const blocks = state.srtText.split(/\n\s*\n/).filter(b => /-->/m.test(b)).length;
+  if (blocks > 0) {
+    $('srtLoaded').textContent = `✓ Loaded ${blocks} cue block(s). Click Generate.`;
+    $('srtLoaded').classList.remove('hidden');
+  } else $('srtLoaded').classList.add('hidden');
+}
+$('apiKey').value = state.apiKey;
+$('apiKey').addEventListener('input', (e) => { state.apiKey = e.target.value; localStorage.setItem('captionai.geminiKey', state.apiKey); });
+$('toggleKey').addEventListener('click', () => {
+  const i = $('apiKey'); const isPwd = i.type === 'password';
+  i.type = isPwd ? 'text' : 'password';
+  $('toggleKey').textContent = isPwd ? 'Hide' : 'Show';
+});
+function quotaHint(msg) {
+  if (/limit:\s*0|free_tier_requests/i.test(msg)) {
+    return ' — Your key has no free-tier quota. Likely fix: create a NEW key from aistudio.google.com/apikey (NOT console.cloud.google.com). Or try a different Gemini model in the dropdown above. Or use the Upload SRT engine instead.';
+  }
+  if (/API key not valid|API_KEY_INVALID/i.test(msg)) {
+    return ' — Double-check the key. Get one at aistudio.google.com/apikey.';
+  }
+  if (/User location is not supported/i.test(msg)) {
+    return ' — Your region doesn\'t support Gemini. Use Upload SRT instead.';
+  }
+  if (/blocked|SAFETY/i.test(msg)) {
+    return ' — Try a different audio clip; the model rejected this one.';
+  }
+  return '';
+}
+$('testKeyBtn').addEventListener('click', async () => {
+  $('keyTestResult').textContent = 'Testing…';
+  $('keyTestResult').className = 'small';
+  const r = await testGeminiKey(state.apiKey);
+  $('keyTestResult').textContent = (r.ok ? '✓ ' : '✗ ') + r.message + (r.ok ? '' : quotaHint(r.message));
+  $('keyTestResult').className = r.ok ? 'small ok' : 'small err';
+});
+document.querySelectorAll('.engine-card').forEach(card => {
+  card.addEventListener('click', () => {
+    state.engine = card.dataset.engine;
+    document.querySelectorAll('.engine-card').forEach(c => c.classList.toggle('active', c === card));
+    $('srtSection').classList.toggle('hidden', state.engine !== 'srt');
+    $('geminiSection').classList.toggle('hidden', state.engine !== 'gemini');
+    $('whisperSection').classList.toggle('hidden', state.engine !== 'whisper');
+    $('groqSection').classList.toggle('hidden', state.engine !== 'groq');
+    $('runBtn').textContent = state.engine === 'srt' ? 'Load captions from SRT' : 'Generate captions';
+    updateRunButton();
+  });
+});
+$('runBtn').addEventListener('click', runEngine);
+$('dlSrt').addEventListener('click', () => downloadFile('captions.srt', cuesToSrt(state.cues), 'application/x-subrip'));
+$('dlVtt').addEventListener('click', () => downloadFile('captions.vtt', cuesToVtt(state.cues), 'text/vtt'));
+$('dlTxt').addEventListener('click', () => downloadFile('captions.txt', cuesToTxt(state.cues), 'text/plain'));
+$('burnBtn').addEventListener('click', burnVideo);
+$('applyTranscriptBtn').addEventListener('click', () => applyTranscriptEdits($('transcriptEditor').value));
+$('resetTranscriptBtn').addEventListener('click', renderTranscript);
+
+// ── Adjust panel: font size + margin sliders, alignment buttons ──
+function syncAdjustPanel() {
+  const style = getStyle();
+  $('fontSizeSlider').value = style.fontSize;
+  $('fontSizeLabel').textContent = `${style.fontSize.toFixed(1)}% of height`;
+  $('marginSlider').value = style.marginV;
+  $('marginLabel').textContent = `${style.marginV}%`;
+  document.querySelectorAll('.align-group').forEach(g => {
+    g.querySelectorAll('.align-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.val === style[g.dataset.axis]);
+    });
+  });
+}
+function setOverride(patch) {
+  state.styleOverride = { ...state.styleOverride, ...patch };
+  syncAdjustPanel();
+  renderPresets();
+  if ($('previewVideo').src) renderCaptionOverlay($('previewVideo').currentTime || 0);
+  $('adjustStatus').textContent = '✓ Live';
+  $('adjustStatus').className = 'small ok';
+}
+$('fontSizeSlider').addEventListener('input', e => setOverride({ fontSize: parseFloat(e.target.value) }));
+$('marginSlider').addEventListener('input', e => setOverride({ marginV: parseInt(e.target.value, 10) }));
+document.querySelectorAll('.align-group').forEach(group => {
+  group.querySelectorAll('.align-btn').forEach(btn => {
+    btn.addEventListener('click', () => setOverride({ [group.dataset.axis]: btn.dataset.val }));
+  });
+});
+$('resetAdjustBtn').addEventListener('click', () => {
+  state.styleOverride = {};
+  syncAdjustPanel();
+  renderPresets();
+  if ($('previewVideo').src) renderCaptionOverlay($('previewVideo').currentTime || 0);
+  $('adjustStatus').textContent = '✓ Reset';
+  $('adjustStatus').className = 'small ok';
+});
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+
+function updateRunButton() {
+  $('runBtn').disabled = !state.file;
+}
+
+// Groq key wiring
+const groqKeyStored = localStorage.getItem('captionai.groqKey') || '';
+$('groqKey').value = groqKeyStored;
+$('groqKey').addEventListener('input', (e) => localStorage.setItem('captionai.groqKey', e.target.value));
+$('toggleGroqKey').addEventListener('click', () => {
+  const i = $('groqKey'); const isPwd = i.type === 'password';
+  i.type = isPwd ? 'text' : 'password';
+  $('toggleGroqKey').textContent = isPwd ? 'Hide' : 'Show';
+});
+$('testGroqBtn').addEventListener('click', async () => {
+  $('groqTestResult').textContent = 'Testing…';
+  $('groqTestResult').className = 'small';
+  const r = await testGroqKey($('groqKey').value);
+  $('groqTestResult').textContent = (r.ok ? '✓ ' : '✗ ') + r.message;
+  $('groqTestResult').className = r.ok ? 'small ok' : 'small err';
+});
+
+// Init
+$('toggleKey').textContent = 'Show';
+$('toggleGroqKey').textContent = 'Show';
+showSrtLoaded();
+</script>
+</body>
+</html>
